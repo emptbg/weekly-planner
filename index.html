@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=a1335a85-644a-4766-8be7-f684854eaebc
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>별 모으기 주간 플래너</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Dongle:wght@700&display=swap">
+<style>
+:root{--bg:#eef1fb;--card:#fff;--ink:#27264a;--soft:#6d6c8f;--line:#d9dcef;--main:#5b52c9;--onmain:#fff;--star:#f4a81d}
+@media (prefers-color-scheme:dark){:root{--bg:#17162a;--card:#222139;--ink:#eeedfb;--soft:#a5a3c6;--line:#393758;--main:#9d94ff;--onmain:#17162a;--star:#ffc44d}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Gowun Dodum",system-ui,sans-serif;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:20px 20px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1.5px solid var(--line);background:var(--card);border-radius:12px;min-height:40px;padding:0 12px}
+button.go{background:var(--main);border-color:var(--main);color:var(--onmain)}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 150px}
+h1,h2{font-family:"Dongle",system-ui,sans-serif;margin:0;line-height:.9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:46px}
+.kids{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kids button{border-radius:999px}.kids button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sum{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px}
+.count{font:700 36px/1 "Dongle",sans-serif}.count b{color:var(--star)}
+.meter{grid-column:1/-1;height:12px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--star);transition:width .4s}
+.week{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0}
+#status{font-size:13px;color:var(--soft);text-align:center;min-height:19px}
+</style>
+<div class="head"><h1>★ 별 모으기 플래너</h1><div class="headbtns"><button id="syncBtn">🔗 연동</button><button id="dday">D-Day 정하기</button></div></div>
+<style>.headbtns{display:flex;gap:6px;flex-wrap:wrap}#syncBtn.on{border-color:var(--main);color:var(--main)}.syncmsg{margin:0 0 10px;color:var(--soft);font-size:14px}.synccode{font:700 40px/1 "Dongle",sans-serif;text-align:center;letter-spacing:1px;padding:10px;border:1.5px dashed var(--main);border-radius:12px;margin-bottom:10px;user-select:all;-webkit-user-select:all}dialog input[autocapitalize]{text-transform:lowercase}</style>
+<div class="kids" id="kids"></div>
+<div class="sum"><div class="count" id="count">이번 주 별</div><button id="editKid">이름 바꾸기</button><div class="meter"><i id="meter"></i></div></div>
+<div class="week"><button id="prev" aria-label="지난주">‹</button><strong id="range"></strong><button id="next" aria-label="다음 주">›</button><button id="today">이번 주</button></div>
+<div id="status">불러오는 중…</div>
+<style>
+.days{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:900px){.days{grid-template-columns:repeat(7,1fr);gap:7px}.day{min-height:320px}}
+.day{--c:#e4636f;background:var(--card);border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:8px}
+.day.now{border-color:var(--c);border-width:6px 3px 3px}.day.over{outline:3px dashed var(--main)}
+.dh{display:flex;justify-content:space-between;align-items:center;font:700 30px/1 "Dongle",sans-serif}
+.dh small{font:13px "Gowun Dodum",sans-serif;color:var(--soft);margin-left:6px}
+.dh button{min-height:36px;width:40px;padding:0;font:20px/1 sans-serif}
+.task{display:flex;align-items:center;gap:4px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.task button{border:0;background:none;padding:0;min-width:30px}
+.task .chk{font-size:24px;color:var(--soft);min-width:36px}.task.done .chk{color:var(--star)}
+.task span{flex:1;word-break:keep-all;overflow-wrap:anywhere;padding:8px 0}.task.done span{text-decoration:line-through;color:var(--soft)}
+.grip{touch-action:none;cursor:grab;color:var(--soft)}
+@media (min-width:900px){.task{flex-wrap:wrap;justify-content:space-between}.task span{order:-1;flex-basis:100%;padding:6px 8px 0}}
+.none{color:var(--soft);font-size:13px;margin:8px 2px 2px}
+</style>
+<div class="days" id="days"></div>
+</div>
+<style>
+.tray{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:8px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.tray p{margin:0 0 6px;font-size:13px;color:var(--soft)}
+.row{display:flex;gap:8px}.chips{flex:1;display:flex;gap:6px;overflow-x:auto}
+.chip{display:flex;flex:none;border:1.5px solid var(--main);border-radius:999px;overflow:hidden}
+.chip button{border:0;background:none;border-radius:0;white-space:nowrap}.chip .pick{touch-action:none}.chip.sel{background:var(--main);color:var(--onmain)}
+.ghost{position:fixed;z-index:20;pointer-events:none;background:var(--main);color:var(--onmain);padding:8px 14px;border-radius:12px;transform:translate(-50%,-120%)}
+</style>
+<div class="tray"><p id="hint"></p><div class="row"><div class="chips" id="chips"></div><button class="go" id="add">＋ 할 일</button></div></div>
+<style>
+dialog{border:0;border-radius:18px;padding:18px;width:min(420px,92vw);background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(15,14,35,.55)}
+h2{font-size:36px;margin-bottom:10px}
+dialog input[type=text],dialog input[type=date]{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);margin-bottom:10px}
+.pickdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}.pickdays button{padding:0}.pickdays button[aria-pressed=true]{background:var(--main);color:var(--onmain)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.acts .left{margin-right:auto}
+</style>
+<dialog id="dlg"><form id="form" autocomplete="off"><h2 id="dt"></h2><div id="body"></div><div class="acts"><button type="button" class="left" id="alt"></button><button type="button" id="no">취소</button><button class="go" id="ok">확인</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id),N=['월','화','수','목','금','토','일'],C=['#e4636f','#ef9139','#d9ad14','#4fa866','#3a98c4','#6a6fd6','#a862c0'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const monday=d=>plus(d,-((d.getDay()+6)%7));
+const LS='star-planner';
+let start=monday(new Date()),cur='k1',sel=null,col=null,mode=null,docs={},ready={},busy={},again={},subs={};
+try{cur=localStorage.getItem(LS+'-kid')||'k1'}catch(e){}
+const kids=()=>docs.meta&&docs.meta.kids&&docs.meta.kids.length?docs.meta.kids:[{id:'k1',name:'우리 아이',chips:[]}];
+const kid=()=>kids().find(k=>k.id===cur)||kids()[0];
+const wid=()=>'w_'+kid().id+'_'+ymd(start);
+const items=()=>(docs[wid()]&&docs[wid()].items)||[];
+const ok=()=>mode==='local'||(mode==='db'&&ready.meta&&ready[wid()]);
+function watch(id){
+  if(mode!=='db'||subs[id])return;
+  subs[id]=col.doc(id).onSnapshot(s=>{
+    if(busy[id])return;
+    if(s.exists)docs[id]=JSON.parse(JSON.stringify(s.data()));else if(!s.metadata.fromCache)delete docs[id];
+    if(!s.metadata.fromCache)ready[id]=true;
+    render();
+  },()=>{$('status').textContent='저장된 내용을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'});
+}
+async function push(id){
+  if(mode==='local'){try{localStorage.setItem(LS,JSON.stringify(docs))}catch(e){}if(syncCode){dirtySet(true);scheduleSync()}return}
+  if(busy[id]){again[id]=true;return}
+  busy[id]=true;
+  try{do{again[id]=false;await col.doc(id).set(docs[id])}while(again[id])}
+  catch(e){$('status').textContent='저장에 실패했어요. 인터넷 연결을 확인해 주세요.'}
+  busy[id]=false;
+}
+function setItems(list){const id=wid();docs[id]={items:list};push(id);render()}
+function setKids(list){docs.meta={kids:list};push('meta');render()}
+function setKid(patch){const id=kid().id;setKids(kids().map(k=>k.id===id?{...k,...patch}:k))}
+function render(){
+  watch('meta');watch(wid());
+  const k=kid(),list=items(),done=list.filter(t=>t.done).length,today=ymd(new Date());
+  $('status').textContent=ok()?(mode==='local'?statusText():''):'불러오는 중…';
+  if($('syncBtn')){$('syncBtn').hidden=mode==='db';$('syncBtn').classList.toggle('on',!!syncCode);$('syncBtn').textContent=syncCode?'🔗 연동 중':'🔗 연동'}
+  $('kids').innerHTML=kids().map(x=>`<button data-kid="${esc(x.id)}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('')+'<button data-newkid>＋ 아이</button>';
+  $('count').innerHTML=`${esc(k.name)}의 별 <b>★ ${done}</b> / ${list.length}`;
+  $('meter').style.width=(list.length?done/list.length*100:0)+'%';
+  const end=plus(start,6);$('range').textContent=`${start.getMonth()+1}.${start.getDate()} – ${end.getMonth()+1}.${end.getDate()}`;
+  if(k.date){const n=Math.round((new Date(k.date+'T00:00')-new Date(today+'T00:00'))/864e5);$('dday').textContent=(k.title||'기다리는 날')+' '+(n>0?'D-'+n:n<0?'D+'+-n:'D-DAY')}else $('dday').textContent='D-Day 정하기';
+  $('days').innerHTML=N.map((n,i)=>{const d=plus(start,i),t=list.filter(x=>x.day===i);return `<section class="day${ymd(d)===today?' now':''}" data-day="${i}" style="--c:${C[i]}"><div class="dh"><div>${n}<small>${d.getMonth()+1}/${d.getDate()}</small></div><button data-addday="${i}" aria-label="${n}요일에 넣기">＋</button></div>${t.map(x=>`<div class="task${x.done?' done':''}" data-id="${esc(x.id)}"><button class="chk" aria-label="완료" aria-pressed="${!!x.done}">${x.done?'★':'☆'}</button><span>${esc(x.text)}</span><button class="grip" aria-label="옮기기">⠿</button><button class="del" aria-label="지우기">✕</button></div>`).join('')||'<p class="none">아직 비어 있어요</p>'}</section>`}).join('');
+  const chips=k.chips||[];
+  $('chips').innerHTML=chips.map((c,i)=>`<div class="chip${sel===c?' sel':''}"><button class="pick" data-chip="${i}">${esc(c)}</button><button data-unchip="${i}" aria-label="목록에서 빼기">✕</button></div>`).join('');
+  $('hint').textContent=sel?`‘${sel}’ 넣을 요일의 ＋를 누르세요`:chips.length?'자주 하는 일: 끌어다 놓거나, 누른 뒤 요일의 ＋':'‘＋ 할 일’에서 자주 하는 일로 저장하면 여기에 모여요';
+}
+const addTask=(text,days)=>setItems([...items(),...days.map(d=>({id:uid(),day:d,text,done:false}))]);
+let submit=null,alt=null;
+function open(title,html,onOk,altText,onAlt){$('ok').textContent='확인';$('dt').textContent=title;$('body').innerHTML=html;submit=onOk;alt=onAlt;$('alt').textContent=altText||'';$('alt').hidden=!altText;$('dlg').showModal()}
+$('form').addEventListener('submit',e=>{e.preventDefault();if(submit()!==false)$('dlg').close()});
+$('no').onclick=()=>$('dlg').close();
+$('alt').onclick=()=>alt();
+function addDialog(day){
+  open('새 할 일',`<input type="text" id="tx" maxlength="30" placeholder="예) 책 읽기, 줄넘기"><div class="pickdays">${N.map((n,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===day}">${n}</button>`).join('')}</div><label><input type="checkbox" id="keep"> 자주 하는 일로 저장</label>`,()=>{
+    const text=$('tx').value.trim(),days=[...document.querySelectorAll('[data-p][aria-pressed=true]')].map(b=>+b.dataset.p),keep=$('keep').checked;
+    if(!text||(!days.length&&!keep))return false;
+    if(days.length)addTask(text,days);
+    const c=kid().chips||[];if(keep&&!c.includes(text))setKid({chips:[...c,text]});
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||dragged)return;
+  const d=b.dataset;
+  if('p' in d){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
+  if(b.closest('dialog'))return;
+  if(b.id==='syncBtn'){syncDialog();return}
+  if(b.id==='prev'||b.id==='next'){start=plus(start,b.id==='prev'?-7:7);render();return}
+  if(b.id==='today'){start=monday(new Date());render();return}
+  if(d.kid){cur=d.kid;sel=null;try{localStorage.setItem(LS+'-kid',cur)}catch(x){}render();return}
+  if(!ok())return;
+  const task=b.closest('.task');
+  if(task){const id=task.dataset.id;
+    if(b.classList.contains('chk'))setItems(items().map(t=>t.id===id?{...t,done:!t.done}:t));
+    else if(b.classList.contains('del'))setItems(items().filter(t=>t.id!==id));
+    return}
+  if('addday' in d){if(sel){addTask(sel,[+d.addday]);sel=null;render()}else addDialog(+d.addday);return}
+  if(b.id==='add'){addDialog((new Date().getDay()+6)%7);return}
+  if('chip' in d){const c=kid().chips[+d.chip];sel=sel===c?null:c;render();return}
+  if('unchip' in d){sel=null;setKid({chips:kid().chips.filter((_,i)=>i!==+d.unchip)});return}
+  if('newkid' in d){open('아이 추가','<input type="text" id="nm" maxlength="10" placeholder="이름">',()=>{const name=$('nm').value.trim();if(!name)return false;const id='k'+uid();cur=id;setKids([...kids(),{id,name,chips:[]}])});return}
+  if(b.id==='editKid'){const k=kid();let armed=false;open('이름 바꾸기',`<input type="text" id="nm" maxlength="10" value="${esc(k.name)}">`,()=>{const name=$('nm').value.trim();if(!name)return false;setKid({name})},kids().length>1?'이 아이 지우기':'',()=>{if(!armed){armed=true;$('alt').textContent='한 번 더 누르면 삭제';return}$('dlg').close();const rest=kids().filter(x=>x.id!==k.id);cur=rest[0].id;setKids(rest)});return}
+  if(b.id==='dday'){const k=kid();open('D-Day',`<input type="text" id="ti" maxlength="14" placeholder="예) 생일, 방학" value="${esc(k.title||'')}"><input type="date" id="da" value="${esc(k.date||'')}">`,()=>{if(!$('da').value)return false;setKid({title:$('ti').value.trim(),date:$('da').value})},k.date?'지우기':'',()=>{$('dlg').close();setKid({title:'',date:''})})}
+});
+let drag=null,dragged=false;
+document.addEventListener('pointerdown',e=>{
+  dragged=false;
+  const h=e.target.closest('.grip,.pick');if(!h||!ok())return;
+  const task=h.closest('.task'),t=task&&items().find(x=>x.id===task.dataset.id);
+  drag={x:e.clientX,y:e.clientY,id:t&&t.id,text:t?t.text:kid().chips[+h.dataset.chip],ghost:null,day:null};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.ghost){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.ghost=document.createElement('div');drag.ghost.className='ghost';drag.ghost.textContent=drag.text;document.body.append(drag.ghost);dragged=true}
+  drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+  if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-130)scrollBy(0,14);
+  const under=document.elementFromPoint(e.clientX,e.clientY),day=under&&under.closest('.day');
+  document.querySelectorAll('.day').forEach(x=>x.classList.toggle('over',x===day));
+  drag.day=day?+day.dataset.day:null;
+});
+function drop(cancel){
+  if(!drag)return;const d=drag;drag=null;
+  if(!d.ghost)return;d.ghost.remove();
+  document.querySelectorAll('.day').forEach(x=>x.classList.remove('over'));
+  if(cancel||d.day===null)return;
+  if(d.id)setItems(items().map(t=>t.id===d.id?{...t,day:d.day}:t));else addTask(d.text,[d.day]);
+}
+document.addEventListener('pointerup',()=>drop(false));
+document.addEventListener('pointercancel',()=>drop(true));
+
+/* ---- 기기끼리 연동 (Netlify Blobs) ---- */
+const SK=LS+'-sync';
+let syncCode='',syncRev=0,syncDirty=false,syncState='idle',saveT=null,pulling=false,syncReady=false,conflictHold=false,pendingRemote=null;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const normCode=c=>String(c||'').trim().toLowerCase().replace(/\s+/g,'');
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v??null);
+const hasData=d=>!!d&&typeof d==='object'&&Object.keys(d).length>0;
+const same=(a,b)=>canon(a||{})===canon(b||{});
+function dirtySet(v){syncDirty=v;lsSet(SK+'-dirty',v?'1':null)}
+function statusText(){
+  if(!syncCode)return '이 기기의 브라우저에만 저장돼요 · 위의 ‘연동’을 누르면 PC·아이폰이 같이 보여요';
+  if(!syncReady||syncState==='loading')return '연동 내용 불러오는 중…';
+  if(syncState==='saving')return '저장 중…';
+  if(syncState==='offline')return '연결 안 됨, 이 기기에만 저장 중';
+  if(syncState==='conflict')return '연동 대기 중: 어느 내용을 남길지 골라 주세요';
+  return '연동됨 · 다른 기기와 같은 내용이에요';
+}
+async function api(method,body){
+  const opt={method,headers:{'x-sync-code':syncCode},cache:'no-store'};
+  if(body!==undefined){opt.headers['content-type']='application/json';opt.body=JSON.stringify(body)}
+  const r=await fetch('/.netlify/functions/sync',opt);
+  if(!r.ok)throw new Error('http '+r.status);
+  return r.json();
+}
+function scheduleSync(){clearTimeout(saveT);saveT=setTimeout(()=>{saveT=null;syncNow()},800)}
+async function pushRemote(){
+  const snap=canon(docs);
+  syncState='saving';render();
+  try{
+    const r=await api('PUT',{docs});
+    syncRev=r.updatedAt||Date.now();lsSet(SK+'-rev',String(syncRev));
+    if(canon(docs)===snap){dirtySet(false);syncState='ok'}
+    else{syncState='saving';scheduleSync()}
+  }catch(e){syncState='offline'}
+  render();
+}
+async function syncNow(ask){
+  if(!syncCode||mode!=='local'||pulling||conflictHold)return;
+  if(saveT){clearTimeout(saveT);saveT=null}
+  pulling=true;
+  let remote;
+  try{remote=await api('GET')}catch(e){pulling=false;syncReady=true;syncState='offline';render();return}
+  pulling=false;syncReady=true;
+  const rHas=remote.exists&&hasData(remote.docs), lHas=hasData(docs);
+  if(syncDirty){
+    if(ask&&rHas&&!same(remote.docs,docs))return askConflict(remote);
+    return pushRemote();
+  }
+  if(!rHas){
+    if(lHas&&remote.updatedAt===0){dirtySet(true);return pushRemote()}
+    syncState='ok';render();return;
+  }
+  if(!same(remote.docs,docs)){
+    if(ask&&lHas&&syncRev===0)return askConflict(remote);
+    if(!drag){docs=JSON.parse(JSON.stringify(remote.docs));try{localStorage.setItem(LS,JSON.stringify(docs))}catch(e){}}
+    else{scheduleSync();return}
+  }
+  syncRev=remote.updatedAt;lsSet(SK+'-rev',String(syncRev));
+  syncState='ok';render();
+}
+function askConflict(remote){
+  syncState='conflict';conflictHold=true;pendingRemote=remote;render();
+  const useRemote=()=>{$('dlg').close();conflictHold=false;pendingRemote=null;docs=JSON.parse(JSON.stringify(remote.docs));try{localStorage.setItem(LS,JSON.stringify(docs))}catch(e){}
+    dirtySet(false);syncRev=remote.updatedAt;lsSet(SK+'-rev',String(syncRev));syncState='ok';render()};
+  const useLocal=()=>{$('dlg').close();conflictHold=false;pendingRemote=null;dirtySet(true);pushRemote()};
+  open('어느 내용을 남길까요?','<p class="syncmsg">이 기기에 저장된 내용과, 이 가족 코드에 저장된 내용이 서로 달라요. 하나만 남길 수 있어요.</p>',useRemote,'이 기기 내용 남기기',useLocal);
+  $('ok').textContent='연동된 내용 남기기 (추천)';
+}
+function syncInit(){
+  syncCode=normCode(lsGet(SK+'-code'));
+  syncRev=+lsGet(SK+'-rev')||0;
+  syncDirty=lsGet(SK+'-dirty')==='1';
+  if(syncCode){syncState='loading';render();syncNow(true)}
+  render();
+}
+const WORDS=['star','moon','sun','bear','bird','cake','book','tree','fish','duck','lion','frog','kiwi','pear','rose','snow','rain','kite','bell','ship'];
+function makeCode(){const w=()=>WORDS[Math.floor(Math.random()*WORDS.length)];let a=w(),b=w();while(b===a)b=w();return a+'-'+(1000+Math.floor(Math.random()*9000))+'-'+b}
+function startSync(code){
+  syncCode=code;syncRev=0;lsSet(SK+'-code',code);lsSet(SK+'-rev','0');
+  dirtySet(hasData(docs));
+  syncReady=false;syncState='loading';render();syncNow(true);
+}
+function syncDialog(){
+  if(syncCode&&conflictHold&&pendingRemote)return askConflict(pendingRemote);
+  if(syncCode){
+    open('기기끼리 연동','<p class="syncmsg">이 가족 코드로 연동돼 있어요. 다른 기기에서도 ‘연동’ → ‘코드 입력’에 같은 코드를 넣으면 같은 내용이 보여요.</p><div class="synccode">'+esc(syncCode)+'</div>',()=>true,'연동 해제',()=>{
+      $('dlg').close();syncCode='';syncRev=0;syncReady=false;conflictHold=false;pendingRemote=null;syncState='idle';clearTimeout(saveT);saveT=null;
+      lsSet(SK+'-code',null);lsSet(SK+'-rev',null);dirtySet(false);render();
+    });
+    $('ok').textContent='닫기';return;
+  }
+  open('기기끼리 연동','<p class="syncmsg">PC와 아이폰에 같은 <b>가족 코드</b>를 넣으면 두 기기가 같은 내용을 보여요.<br>처음이면 ‘새 코드 만들기’, 다른 기기에서 이미 만들었다면 그 코드를 넣고 ‘코드 입력’을 누르세요.</p><input type="text" id="sc" maxlength="64" placeholder="가족 코드 입력 (6자 이상)" autocapitalize="off" autocorrect="off" spellcheck="false"><p class="syncmsg" id="scerr" hidden style="color:#d6455d"></p>',()=>{
+    const c=normCode($('sc').value);
+    if(c.length<6){$('scerr').hidden=false;$('scerr').textContent='가족 코드는 6자 이상이어야 해요.';return false}
+    startSync(c);
+  },'새 코드 만들기',()=>{
+    const c=makeCode();
+    open('새 가족 코드','<p class="syncmsg">이 코드를 기억해 두세요. 다른 기기에서 ‘연동’ → ‘코드 입력’에 똑같이 넣으면 돼요.</p><div class="synccode">'+esc(c)+'</div>',()=>{startSync(c)});
+    $('ok').textContent='이 코드로 연동하기';
+  });
+  $('ok').textContent='코드 입력';
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow();else if(syncDirty&&syncCode&&!saveT)syncNow()});
+window.addEventListener('focus',()=>syncNow());
+window.addEventListener('online',()=>syncNow());
+window.addEventListener('pagehide',()=>{if(syncDirty&&syncCode){try{fetch('/.netlify/functions/sync',{method:'PUT',headers:{'content-type':'application/json','x-sync-code':syncCode},body:JSON.stringify({docs}),keepalive:true})}catch(e){}}});
+setInterval(()=>{if(document.visibilityState==='visible')syncNow()},60000);
+function local(){if(mode)return;mode='local';try{docs=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}render();syncInit()}
+render();
+(async()=>{
+  if(!window.claude||!window.claude.use)return local();
+  const timer=setTimeout(local,10000);
+  try{
+    const db=await window.claude.use('db'),user=await window.claude.use('user'),id=user&&await user.id();
+    clearTimeout(timer);
+    if(mode)return;
+    if(!db||!id)return local();
+    col=db.collection('data/users/'+id);mode='db';render();
+  }catch(e){clearTimeout(timer);local()}
+})();
+</script>
+</body>
+</html>
